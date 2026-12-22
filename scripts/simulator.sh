@@ -38,7 +38,8 @@ resolve_simulator() {
   echo "$udid"
 }
 
-# Boots the simulator if it isn't already running, then waits for it to finish booting.
+# Boots the simulator if it isn't already running, then waits for it to finish booting. Testing
+# against a simulator that's still booting can hang xcodebuild until the job times out.
 boot_simulator() {
   local udid="$1"
   xcrun simctl bootstatus "$udid" -b >/dev/null
