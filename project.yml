@@ -11,7 +11,8 @@ settings:
     SWIFT_VERSION: "6.0"
     DEVELOPMENT_TEAM: K8R2Q5UWQS
     CODE_SIGN_STYLE: Automatic
-    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
 
 packages:
   primitives-swift:
@@ -30,6 +31,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: software.primandproper.mothball
+        # Has to be set on the target: XcodeGen's target defaults override the project's settings.
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         Release:
@@ -39,6 +42,9 @@ targets:
       path: Mothball/Info.plist
       properties:
         CFBundleDisplayName: Mothball
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

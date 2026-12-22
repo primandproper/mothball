@@ -1,5 +1,10 @@
 FORMAT_PATHS := Mothball MothballTests
 
+# App Store Connect API key; the .p8 itself lives in 1Password under ASC_KEY_ITEM.
+ASC_KEY_ID    := YKYV3KLQVJ
+ASC_ISSUER_ID := ddeb2389-f4e3-4804-a04e-4b5fd77b1a4e
+ASC_KEY_ITEM  := hd444byt2soiz5hivq2rx6twqy
+
 .PHONY: generate
 generate:
 	xcodegen generate --quiet
@@ -31,6 +36,21 @@ spike-sim: generate
 .PHONY: app-icon
 app-icon:
 	./scripts/app-icon.sh
+
+# Draws the App Store product page header from design/store/header.svg. Needs rsvg-convert.
+.PHONY: header
+header:
+	./scripts/header.sh build/app-store/header.png
+
+# Installs a Debug build on the paired iPhone. Pick one with IOS_DEVICE="Jeffrey’s iPhone".
+.PHONY: install
+install: generate
+	./scripts/install.sh
+
+# Uploads a Release build to App Store Connect and tags it. Submit and release it there by hand.
+.PHONY: release
+release:
+	./scripts/release.sh $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_ITEM)
 
 .PHONY: clean
 clean:

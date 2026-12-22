@@ -1,0 +1,99 @@
+# What goes in App Store Connect's submission forms, in the order it asks. This is a reference to
+# copy from by hand; nothing reads it. Limits are Apple's.
+app_store:
+  app_information:
+    # 2-30 characters.
+    name: Mothball
+    # 30 characters.
+    subtitle: Put old contacts in storage
+    bundle_id: software.primandproper.mothball
+    primary_language: English (U.S.)
+    category:
+      primary: Utilities
+      secondary: Productivity
+    content_rights: No, it does not contain, show, or access third-party content
+    # Answer every questionnaire item none or no: no ads, no web access, no user-generated content
+    # shared with anyone, no messaging.
+    age_rating: 4+
+
+  pricing_and_availability:
+    price: Free
+    availability: All countries and regions
+
+  app_privacy:
+    # Archived contacts go to the user's own iCloud Drive, which the developer can't read. Apple
+    # counts data as collected only when the developer or a partner can access it.
+    data_collection: Data Not Collected
+    privacy_policy_url: https://primandproper.software/mothball/privacy/
+
+  product_page_information:
+    # Header and search results: from make header. 21:9, 3840x1646, no alpha. Apple reviews it.
+    header: build/app-store/header.png
+
+  version:
+    # From make screenshots, uploaded in file-name order. Up to 10 per size.
+    screenshots:
+      # Required: iPhone with Dynamic Island (medium display), 1206x2622.
+      medium: build/screenshots/medium/
+      # Optional: iPhone with Dynamic Island (large display), 1320x2868.
+      large: build/screenshots/large/
+
+    # 170 characters. Editable any time, without a new version.
+    promotional_text: >-
+      For the contacts you can't bring yourself to delete. Archive them to iCloud Drive, out of
+      search and autocomplete, and bring them back whenever you want.
+
+    # 4000 characters, plain text.
+    description: |-
+      Mothball is for the contacts you can't bring yourself to delete: the old landlord, the coworker from three jobs ago, the plumber in a city you left.
+
+      Mothball a contact and it's archived to your iCloud Drive and removed from your phone, so it stops turning up in search, autocomplete, and share sheets. Restore it whenever you want it back.
+
+      REVIEW BEFORE ANYTHING CHANGES
+      Mark the contacts you want to put away, look over the list, and apply it all at once.
+
+      CAREFUL WITH YOUR CONTACTS
+      Nothing is removed from your phone until its archive has been saved, read back, and checked against the original. If someone you restore is already on your phone, you choose which version to keep, or keep both.
+
+      YOUR FILES, NOT OURS
+      Archived contacts live in a Mothball folder you can open in the Files app. Each one includes a standard vCard that any contacts app can import, so you can get everyone back even without Mothball.
+
+      REMEMBER WHY
+      Add a note to anyone you mothball, so you know who they were when you find them again.
+
+      PRIVATE BY DESIGN
+      No accounts, no ads, and no tracking. Your contacts go only to your own iCloud Drive, and we never see them.
+
+      GOOD TO KNOW
+      • Mothball needs full access to your contacts, and works with your default contacts account, normally iCloud.
+      • iOS doesn't let Mothball read the notes you've written on a contact, so those aren't archived.
+      • Favorites, emergency contacts, and Focus settings aren't restored.
+
+    # 100 bytes, comma-separated. Don't repeat the app's name or use other apps' names. Each
+    # keyword must be longer than two characters.
+    keywords: contacts,archive,address book,clean up,hide,backup,restore,vcard,declutter,people,icloud
+
+    support_url: https://primandproper.software/mothball/
+    marketing_url: ""
+    # "Year plus owner"; the form adds the ©.
+    copyright: 2026 Jeffrey D
+    version_release: Manually release this version
+    # ITSAppUsesNonExemptEncryption is false in the Info.plist, so the form doesn't ask.
+    export_compliance: No non-exempt encryption
+
+  app_review:
+    # Name, email, and phone (international format, leading +) go in the form, not this public
+    # file. They carry over to later versions.
+    contact: Entered in App Store Connect
+    sign_in_required: false
+    # 4000 bytes.
+    notes: |-
+      No account or sign-in.
+
+      Mothball archives contacts the user chooses to the user's own iCloud Drive and then removes them from the phone. It makes no network requests of its own, and no contact data reaches the developer.
+
+      To try it: allow full access to contacts, tap a contact on the Contacts tab, tap Review, then Apply Changes. The contact is removed from the Contacts app and appears on the Mothballed tab and in the Mothball folder in the Files app. To bring it back, swipe left on it on the Mothballed tab, tap Restore, then Review and Apply Changes.
+
+      Why it needs full access: with limited access the app can't tell whether a contact is already on the phone, so restoring could create duplicates. With limited access, it explains this and links to Settings.
+
+      If the device isn't signed in to iCloud, archives are saved on the device instead, and the app asks for confirmation first.
