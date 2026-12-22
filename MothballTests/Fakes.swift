@@ -79,17 +79,20 @@ actor FakeVault: VaultStore {
     case discard
   }
 
-  nonisolated let location = VaultLocation.iCloud
+  nonisolated let location: VaultLocation
   private(set) var mothballed: [VaultEntry] = []
   private(set) var restored: [VaultEntry] = []
   private var archives: [String: ContactArchive] = [:]
   private let log: CallLog
   private let failing: Set<Failure>
 
-  init(log: CallLog, failing: Set<Failure> = []) {
+  init(log: CallLog, failing: Set<Failure> = [], location: VaultLocation = .iCloud) {
     self.log = log
     self.failing = failing
+    self.location = location
   }
+
+  func adoptLocalEntries() -> [String] { [] }
 
   /// Puts an archive straight into Mothballed without logging, for restore tests.
   func seed(_ contact: ContactSummary) -> VaultEntry {

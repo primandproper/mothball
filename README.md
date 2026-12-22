@@ -35,7 +35,10 @@ replaced during a conflict is backed up there first. If you stop using the app, 
 still a double-click away: open its `contact.vcf` on any device.
 
 If iCloud Drive is off, the vault falls back to the app's local storage, and the app warns you
-before archiving anything, since deleting the app would then lose the vault.
+before archiving anything, since deleting the app would then lose the vault. Once iCloud Drive is
+on, anything in local storage moves into it the next time you open the app. If you turn iCloud Drive
+off later, the contacts already there stay there, and the app tells you to turn it back on to see
+them.
 
 ## Limitations
 

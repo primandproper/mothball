@@ -11,12 +11,24 @@ actor FileVault: VaultStore {
 
   nonisolated let location: VaultLocation
   private let root: URL
+  private let localRoot: URL?
+  private let moveIntoVault: @Sendable (URL, URL) throws -> Void
   private let logger: any Logger
   private let fileManager = FileManager.default
 
-  init(root: URL, location: VaultLocation, observer: any Observer) {
+  /// `localRoot` is where the vault lives when iCloud is unavailable, for an iCloud vault to adopt
+  /// entries from. `moveIntoVault` is replaceable because `setUbiquitous` needs a real container.
+  init(
+    root: URL, location: VaultLocation, localRoot: URL? = nil,
+    moveIntoVault: @escaping @Sendable (URL, URL) throws -> Void = {
+      try FileManager.default.setUbiquitous(true, itemAt: $0, destinationURL: $1)
+    },
+    observer: any Observer
+  ) {
     self.root = root
     self.location = location
+    self.localRoot = localRoot
+    self.moveIntoVault = moveIntoVault
     self.logger = observer.logger
   }
 
@@ -24,13 +36,45 @@ actor FileVault: VaultStore {
   /// the ubiquity container can block, which is why this is async and nonisolated.
   static func resolve(observer: any Observer) async throws -> FileVault {
     let fm = FileManager.default
-    if let container = fm.url(forUbiquityContainerIdentifier: nil) {
-      let root = container.appending(path: "Documents", directoryHint: .isDirectory)
-      return FileVault(root: root, location: .iCloud, observer: observer)
-    }
     let documents = try fm.url(
       for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+    if let container = fm.url(forUbiquityContainerIdentifier: nil) {
+      let root = container.appending(path: "Documents", directoryHint: .isDirectory)
+      return FileVault(root: root, location: .iCloud, localRoot: documents, observer: observer)
+    }
     return FileVault(root: documents, location: .local, observer: observer)
+  }
+
+  func adoptLocalEntries() -> [String] {
+    guard let localRoot else { return [] }
+    var failed: [String] = []
+    for shelf in [VaultShelf.mothballed, .restored] {
+      let source = Self.directory(for: shelf, in: localRoot)
+      guard fileManager.fileExists(atPath: source.path) else { continue }
+      do {
+        let destination = directory(for: shelf)
+        // Hidden directories are abandoned partial saves.
+        let directories = try fileManager.contentsOfDirectory(
+          at: source, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]
+        ).filter(\.hasDirectoryPath)
+        guard !directories.isEmpty else { continue }
+        try fileManager.createDirectory(at: destination, withIntermediateDirectories: true)
+        for directory in directories {
+          let name = directory.lastPathComponent
+          do {
+            try moveIntoVault(
+              directory, destination.appending(path: name, directoryHint: .isDirectory))
+          } catch {
+            logger.error("moving local vault entry \(name) into iCloud", error)
+            failed.append(name)
+          }
+        }
+      } catch {
+        logger.error("moving the local \(source.lastPathComponent) folder into iCloud", error)
+        failed.append(source.lastPathComponent)
+      }
+    }
+    return failed
   }
 
   func entries() throws -> VaultListing {
@@ -141,6 +185,10 @@ actor FileVault: VaultStore {
   // MARK: - Files
 
   private func directory(for shelf: VaultShelf) -> URL {
+    Self.directory(for: shelf, in: root)
+  }
+
+  private static func directory(for shelf: VaultShelf, in root: URL) -> URL {
     switch shelf {
     case .mothballed: root.appending(path: "Mothballed", directoryHint: .isDirectory)
     case .restored: root.appending(path: "Restored", directoryHint: .isDirectory)

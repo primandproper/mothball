@@ -44,6 +44,9 @@ struct VaultListing: Sendable {
 
 protocol VaultStore: Sendable {
   var location: VaultLocation { get }
+  /// Moves entries left on this phone from when iCloud was unavailable into this vault. Returns the
+  /// names of any that couldn't be moved; they stay where they were, to be retried next time.
+  func adoptLocalEntries() async -> [String]
   func entries() async throws -> VaultListing
   /// Writes and verifies every file before the entry becomes visible to `entries()`.
   func save(_ archive: ContactArchive, note: String, to shelf: VaultShelf) async throws

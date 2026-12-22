@@ -16,6 +16,9 @@ The MVP has been hand-tested on a phone against iCloud. These checks haven't bee
 - [ ] **Vault files iCloud hasn't downloaded.** In Files, long-press `Mothball/Mothballed` and
   choose Remove Download, then reopen the app and check that every entry still lists and
   restores.
+- [ ] **Turning iCloud Drive on and off.** Turn iCloud Drive off for Mothball in Settings and check
+  that the Mothballed tab says the vault is in iCloud. Mothball a throwaway contact, turn iCloud
+  Drive back on, and check that it moved into the iCloud vault and restores.
 - [ ] **The limited-access screen.** Set Contacts access for Mothball to limited in Settings, and
   check that the app explains why full access is needed and that its Settings button works.
 
