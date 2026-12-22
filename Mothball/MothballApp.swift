@@ -4,7 +4,10 @@ import SwiftUI
 @main
 struct MothballApp: App {
   @State private var model: AppModel
-  private let runSpike = ProcessInfo.processInfo.arguments.contains("-runSpike")
+  #if DEBUG
+    private let diagnostics: SpikeRunner
+    private let runSpike = ProcessInfo.processInfo.arguments.contains("-runSpike")
+  #endif
 
   init() {
     let pillars = ObservabilityConfig(serviceName: "mothball").bootstrap()
@@ -13,17 +16,24 @@ struct MothballApp: App {
       initialValue: AppModel(
         phone: LivePhoneContactStore(observer: makeObserver("PhoneContactStore", pillars)),
         makeVault: { try await FileVault.resolve(observer: vaultObserver) },
-        observer: makeObserver("AppModel", pillars),
-        diagnostics: SpikeRunner(observer: makeObserver("SpikeRunner", pillars))))
+        observer: makeObserver("AppModel", pillars)))
+    #if DEBUG
+      diagnostics = SpikeRunner(observer: makeObserver("SpikeRunner", pillars))
+    #endif
   }
 
   var body: some Scene {
     WindowGroup {
-      if runSpike {
-        SpikeView(runner: model.diagnostics, autorun: true)
-      } else {
+      #if DEBUG
+        if runSpike {
+          SpikeView(runner: diagnostics, autorun: true)
+        } else {
+          RootView(model: model)
+            .environment(\.diagnostics, diagnostics)
+        }
+      #else
         RootView(model: model)
-      }
+      #endif
     }
   }
 }

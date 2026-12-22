@@ -31,6 +31,10 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: software.primandproper.mothball
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Release:
+          # Diagnostics creates and deletes contacts, so it never ships.
+          EXCLUDED_SOURCE_FILE_NAMES: Spike*.swift
     info:
       path: Mothball/Info.plist
       properties:

@@ -45,7 +45,10 @@ struct RootView: View {
 private struct MainView: View {
   @Bindable var model: AppModel
   @State private var showingReview = false
-  @State private var showingDiagnostics = false
+  #if DEBUG
+    @Environment(\.diagnostics) private var diagnostics
+    @State private var showingDiagnostics = false
+  #endif
 
   var body: some View {
     TabView {
@@ -66,9 +69,13 @@ private struct MainView: View {
     .sheet(isPresented: $showingReview) {
       ReviewView(model: model)
     }
-    .sheet(isPresented: $showingDiagnostics) {
-      SpikeView(runner: model.diagnostics, autorun: false)
-    }
+    #if DEBUG
+      .sheet(isPresented: $showingDiagnostics) {
+        if let diagnostics {
+          SpikeView(runner: diagnostics, autorun: false)
+        }
+      }
+    #endif
   }
 
   @ToolbarContentBuilder
@@ -85,8 +92,10 @@ private struct MainView: View {
         Link(destination: privacy) { Label("Privacy Policy", systemImage: "hand.raised") }
       }
     }
-    ToolbarItem(placement: .secondaryAction) {
-      Button("Diagnostics", systemImage: "stethoscope") { showingDiagnostics = true }
-    }
+    #if DEBUG
+      ToolbarItem(placement: .secondaryAction) {
+        Button("Diagnostics", systemImage: "stethoscope") { showingDiagnostics = true }
+      }
+    #endif
   }
 }
