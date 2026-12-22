@@ -1,4 +1,4 @@
-FORMAT_PATHS := Mothball MothballTests
+FORMAT_PATHS := Mothball MothballTests MothballScreenshots
 
 # App Store Connect API key; the .p8 itself lives in 1Password under ASC_KEY_ITEM.
 ASC_KEY_ID    := YKYV3KLQVJ
@@ -36,6 +36,11 @@ spike-sim: generate
 .PHONY: app-icon
 app-icon:
 	./scripts/app-icon.sh
+
+# Captures the App Store screenshots into a folder per display size under build/screenshots.
+.PHONY: screenshots
+screenshots: generate
+	./scripts/screenshots.sh build/screenshots
 
 # Draws the App Store product page header from design/store/header.svg. Needs rsvg-convert.
 .PHONY: header
