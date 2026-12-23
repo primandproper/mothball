@@ -73,14 +73,20 @@ The app icon's light, dark and tinted versions are SVGs in `design/icon/`. After
 `make test` and `make spike-sim` pick the iPhone 17 Pro simulator, falling back to the first
 available iPhone; set `IOS_SIM` to choose a specific one.
 
-To run on a device, open the generated project and build to your phone. Signing is automatic,
-under the team in `project.yml`. iCloud Drive only works in signed builds, so unsigned simulator
+To run on a device, use `make install`, or open the generated project and build to your phone.
+Signing is automatic, under the team in `project.yml`. iCloud Drive only works in signed builds, so unsigned simulator
 builds always use the local vault.
 
 The **Diagnostics** sheet (the `•••` menu, in Debug builds only) runs the same round-trip checks on a real device and
 shares a JSON report. It creates and deletes its own throwaway contact. If you've created a
 contact named "Mothball NoteTest", it also deletes that one, to test whether contacts with notes
 can be deleted without the notes entitlement.
+
+### Releasing
+
+Bump `MARKETING_VERSION` in `project.yml`, merge it, then run `make release` on `main`. It uploads
+a build to App Store Connect, numbered by commit count, and tags it. What goes in the submission
+forms is in `release.yml`, and submitting is done by hand.
 
 Logging and tracing go through
 [primitives-swift](https://github.com/primandproper/primitives-swift)'s Observability module and
