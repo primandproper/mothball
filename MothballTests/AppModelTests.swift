@@ -29,7 +29,6 @@ struct AppModelTests {
       phone: FakePhone(contacts: contacts, log: log),
       makeVault: { await vaults.current },
       observer: recordingObserver("AppModel"),
-      diagnostics: SpikeRunner(observer: recordingObserver("SpikeRunner")),
       defaults: try #require(UserDefaults(suiteName: suiteName)))
   }
 

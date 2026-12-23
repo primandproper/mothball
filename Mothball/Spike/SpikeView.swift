@@ -1,5 +1,9 @@
 import SwiftUI
 
+extension EnvironmentValues {
+  @Entry var diagnostics: SpikeRunner?
+}
+
 struct SpikeView: View {
   let runner: SpikeRunner
   let autorun: Bool

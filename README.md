@@ -77,7 +77,7 @@ To run on a device, open the generated project and build to your phone. Signing 
 under the team in `project.yml`. iCloud Drive only works in signed builds, so unsigned simulator
 builds always use the local vault.
 
-The **Diagnostics** sheet (the `•••` menu) runs the same round-trip checks on a real device and
+The **Diagnostics** sheet (the `•••` menu, in Debug builds only) runs the same round-trip checks on a real device and
 shares a JSON report. It creates and deletes its own throwaway contact. If you've created a
 contact named "Mothball NoteTest", it also deletes that one, to test whether contacts with notes
 can be deleted without the notes entitlement.

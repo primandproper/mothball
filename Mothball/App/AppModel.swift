@@ -30,8 +30,6 @@ final class AppModel {
   var pendingArchive: Set<ContactSummary.ID> = []
   var pendingRestore: Set<VaultEntry.ID> = []
 
-  let diagnostics: SpikeRunner
-
   private let phone: any PhoneContactStore
   private let makeVault: @Sendable () async throws -> any VaultStore
   private let observer: any Observer
@@ -46,13 +44,11 @@ final class AppModel {
     phone: any PhoneContactStore,
     makeVault: @escaping @Sendable () async throws -> any VaultStore,
     observer: any Observer,
-    diagnostics: SpikeRunner,
     defaults: UserDefaults = .standard
   ) {
     self.phone = phone
     self.makeVault = makeVault
     self.observer = observer
-    self.diagnostics = diagnostics
     self.defaults = defaults
   }
 
