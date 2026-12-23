@@ -36,8 +36,9 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         Release:
-          # Diagnostics creates and deletes contacts, so it never ships.
-          EXCLUDED_SOURCE_FILE_NAMES: Spike*.swift
+          # Diagnostics creates and deletes contacts, and the screenshots' contacts are made up, so
+          # neither ships.
+          EXCLUDED_SOURCE_FILE_NAMES: Spike*.swift ScreenshotSeed.swift
     info:
       path: Mothball/Info.plist
       properties:
@@ -79,6 +80,18 @@ targets:
       - package: primitives-swift
         product: Observability
 
+  # Captures the App Store screenshots; run by make screenshots, not make test.
+  MothballScreenshots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - MothballScreenshots
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Mothball
+
 schemes:
   Mothball:
     build:
@@ -88,3 +101,11 @@ schemes:
     test:
       targets:
         - MothballTests
+  MothballScreenshots:
+    build:
+      targets:
+        Mothball: all
+        MothballScreenshots: [test]
+    test:
+      targets:
+        - MothballScreenshots
