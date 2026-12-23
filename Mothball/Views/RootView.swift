@@ -77,6 +77,14 @@ private struct MainView: View {
       Button("Review (\(model.pendingCount))") { showingReview = true }
         .disabled(model.pendingCount == 0)
     }
+    ToolbarItemGroup(placement: .secondaryAction) {
+      if let help = URL(string: "https://primandproper.software/mothball/") {
+        Link(destination: help) { Label("Help", systemImage: "questionmark.circle") }
+      }
+      if let privacy = URL(string: "https://primandproper.software/mothball/privacy/") {
+        Link(destination: privacy) { Label("Privacy Policy", systemImage: "hand.raised") }
+      }
+    }
     ToolbarItem(placement: .secondaryAction) {
       Button("Diagnostics", systemImage: "stethoscope") { showingDiagnostics = true }
     }

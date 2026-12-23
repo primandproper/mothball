@@ -64,8 +64,14 @@ struct ReviewView: View {
     let needsLocalConsent = model.vaultLocation == .local && !preflight.archive.isEmpty
     return List {
       if !preflight.archive.isEmpty {
-        Section("Mothball (\(preflight.archive.count))") {
+        Section {
           ForEach(preflight.archive) { Text($0.displayName) }
+        } header: {
+          Text("Mothball (\(preflight.archive.count))")
+        } footer: {
+          Text(
+            "iOS doesn't let Mothball read the notes you've written on a contact, so they can't be "
+              + "archived and won't come back. Copy any you want to keep first.")
         }
       }
       if !preflight.restore.isEmpty {

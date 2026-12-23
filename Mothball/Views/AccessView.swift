@@ -14,7 +14,7 @@ struct AccessView: View {
       Text(explanation)
     } actions: {
       if access == .notDetermined {
-        Button("Allow Access") { Task { await requestAccess() } }
+        Button("Continue") { Task { await requestAccess() } }
           .buttonStyle(.borderedProminent)
       } else if let settings = URL(string: UIApplication.openSettingsURLString) {
         Button("Open Settings") { openURL(settings) }
