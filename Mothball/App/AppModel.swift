@@ -21,6 +21,10 @@ final class AppModel {
   private(set) var unreadableEntries: [String] = []
   private(set) var scopeName = ""
   private(set) var vaultLocation: VaultLocation?
+  /// Local entries that couldn't be moved into the iCloud vault.
+  private(set) var unmovedEntries: [String] = []
+  /// iCloud is unavailable now, but had mothballed contacts when it was last seen.
+  private(set) var hasEntriesInICloud = false
   var errorMessage: String?
 
   var pendingArchive: Set<ContactSummary.ID> = []
@@ -31,18 +35,25 @@ final class AppModel {
   private let phone: any PhoneContactStore
   private let makeVault: @Sendable () async throws -> any VaultStore
   private let observer: any Observer
+  private let defaults: UserDefaults
   private var vault: (any VaultStore)?
+  private var opening: Task<any VaultStore, any Error>?
+  private var isApplying = false
+
+  private static let iCloudHasEntriesKey = "iCloudVaultHasEntries"
 
   init(
     phone: any PhoneContactStore,
     makeVault: @escaping @Sendable () async throws -> any VaultStore,
     observer: any Observer,
-    diagnostics: SpikeRunner
+    diagnostics: SpikeRunner,
+    defaults: UserDefaults = .standard
   ) {
     self.phone = phone
     self.makeVault = makeVault
     self.observer = observer
     self.diagnostics = diagnostics
+    self.defaults = defaults
   }
 
   var pendingCount: Int { pendingArchive.count + pendingRestore.count }
@@ -61,7 +72,7 @@ final class AppModel {
     }
 
     do {
-      let vault = try await resolvedVault()
+      let vault = try await openVault()
       contacts = try await phone.summaries().sorted {
         $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending
       }
@@ -73,6 +84,12 @@ final class AppModel {
       }
       unreadableEntries = listing.unreadable
       vaultLocation = vault.location
+      if vault.location == .iCloud {
+        defaults.set(
+          !listing.entries.isEmpty || !listing.unreadable.isEmpty, forKey: Self.iCloudHasEntriesKey)
+      }
+      hasEntriesInICloud =
+        vault.location == .local && defaults.bool(forKey: Self.iCloudHasEntriesKey)
 
       pendingArchive.formIntersection(contacts.map(\.id))
       pendingRestore.formIntersection(vaultEntries.map(\.id))
@@ -94,18 +111,33 @@ final class AppModel {
   }
 
   func preflight() async throws -> Preflight {
-    try await applier().preflight(plan)
+    try await Applier(phone: phone, vault: currentVault(), observer: observer).preflight(plan)
   }
 
   func apply(resolutions: [String: ConflictResolution]) async -> [ApplyResult] {
-    let applier: Applier
+    let vault: any VaultStore
     do {
-      applier = try await self.applier()
+      vault = try await openVault()
     } catch {
       observer.logger.error("opening the vault to apply", error)
       return [ApplyResult(id: "vault", name: "Vault", outcome: .failed(error.localizedDescription))]
     }
-    let results = await applier.apply(plan, resolutions: resolutions)
+    // What was reviewed, including consent to a local vault, only holds for the vault it was
+    // reviewed against.
+    guard vault.location == vaultLocation else {
+      await load()
+      return [
+        ApplyResult(
+          id: "vault", name: "Vault",
+          outcome: .failed(
+            "iCloud Drive was turned on or off since you reviewed, so nothing changed. "
+              + "Review your changes again."))
+      ]
+    }
+    isApplying = true
+    let results = await Applier(phone: phone, vault: vault, observer: observer)
+      .apply(plan, resolutions: resolutions)
+    isApplying = false
     pendingArchive = []
     pendingRestore = []
     await load()
@@ -114,7 +146,7 @@ final class AppModel {
 
   func saveNote(_ note: String, for entry: VaultEntry) async {
     do {
-      let updated = try await resolvedVault().updateNote(note, for: entry)
+      let updated = try await currentVault().updateNote(note, for: entry)
       if let index = vaultEntries.firstIndex(where: { $0.id == entry.id }) {
         vaultEntries[index] = updated
       }
@@ -136,16 +168,31 @@ final class AppModel {
     }
   }
 
-  private func resolvedVault() async throws -> any VaultStore {
+  private func currentVault() async throws -> any VaultStore {
     if let vault {
       return vault
     }
-    let resolved = try await makeVault()
-    vault = resolved
-    return resolved
+    return try await openVault()
   }
 
-  private func applier() async throws -> Applier {
-    Applier(phone: phone, vault: try await resolvedVault(), observer: observer)
+  /// Resolves the vault afresh, since iCloud can be turned on or off while the app is in the
+  /// background. Callers share one attempt so entries are never adopted twice at once, and the vault
+  /// stays put while changes are being applied to it.
+  private func openVault() async throws -> any VaultStore {
+    if isApplying, let vault {
+      return vault
+    }
+    if let opening {
+      return try await opening.value
+    }
+    let task = Task<any VaultStore, any Error> {
+      let opened = try await makeVault()
+      unmovedEntries = await opened.adoptLocalEntries()
+      vault = opened
+      return opened
+    }
+    opening = task
+    defer { opening = nil }
+    return try await task.value
   }
 }
