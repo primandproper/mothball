@@ -12,13 +12,11 @@ name: lint
 jobs:
   lint:
     timeout-minutes: 15
-    runs-on: xcode-27
+    # swift format and shellcheck both come with this image, and macOS runners are scarce.
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
-
-      - name: Install tools
-        run: brew install shellcheck
 
       - name: Lint
         run: make lint
